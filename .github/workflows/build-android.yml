@@ -1,4 +1,3 @@
-
 {
   "name": "Build Umamo Android APK",
   "on": { "workflow_dispatch": {} },
@@ -16,12 +15,8 @@
           "run": "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \"platforms;android-36\" \"build-tools;36.0.0\""
         },
         {
-          "name": "Bundle Compose Resources into Android Assets",
-          "run": "SRC=$(find . -type f -name 'defaultSettings.json' | head -n 1) && RES_DIR=$(dirname \"$(dirname \"$SRC\")\") && if [ -d app/android/src/androidMain ]; then T=app/android/src/androidMain/assets/composeResources/org.umamo.ui.resources; else T=app/android/src/main/assets/composeResources/org.umamo.ui.resources; fi && mkdir -p \"$T\" && cp -r \"$RES_DIR\"/* \"$T\"/"
-        },
-        {
-          "name": "Build Debug APK",
-          "run": "chmod +x gradlew && ./gradlew :android:assembleDebug --no-daemon"
+          "name": "Build and Bundle All Compose Resources",
+          "run": "chmod +x gradlew && ./gradlew :android:assembleDebug --no-daemon && if [ -d app/android/src/androidMain ]; then T=app/android/src/androidMain/assets/composeResources/org.umamo.ui.resources; else T=app/android/src/main/assets/composeResources/org.umamo.ui.resources; fi && mkdir -p \"$T/values\" && SRC=$(find . -type f -name 'defaultSettings.json' | head -n 1) && cp -r \"$(dirname \"$(dirname \"$SRC\")\")\"/* \"$T\"/ && find . -path \"*/build/*\" -name \"*.cvr\" -exec cp {} \"$T/values/\" \\; && ./gradlew :android:assembleDebug --no-daemon"
         },
         {
           "uses": "actions/upload-artifact@v4",
