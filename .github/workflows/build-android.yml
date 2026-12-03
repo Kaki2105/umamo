@@ -1,0 +1,31 @@
+{
+  "name": "Build Umamo Android APK",
+  "on": { "workflow_dispatch": {} },
+  "jobs": {
+    "build": {
+      "runs-on": "ubuntu-latest",
+      "steps": [
+        { "uses": "actions/checkout@v4" },
+        {
+          "uses": "actions/setup-java@v4",
+          "with": { "java-version": "21", "distribution": "temurin" }
+        },
+        {
+          "name": "Install Android SDK 36",
+          "run": "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \"platforms;android-36\" \"build-tools;36.0.0\""
+        },
+        {
+          "name": "Build Debug APK",
+          "run": "chmod +x gradlew && ./gradlew :android:assembleDebug --no-daemon"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "Umamo-Android-APK",
+            "path": "app/android/build/outputs/apk/debug/*.apk"
+          }
+        }
+      ]
+    }
+  }
+}
